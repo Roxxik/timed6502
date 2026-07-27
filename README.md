@@ -195,12 +195,16 @@ more right than the other; real silicon is not repeatable here either.
 It matters for one thing only. cbmbasic issues its first `JSR` without ever
 setting the stack pointer, so its entire boot runs on the power-on S, and every
 stack access lands 192 bytes away from where it does under perfect6502. The
-instruction stream is identical either way, but a naive per-half-cycle diff of
-the boot is meaningless. `cbmbasic --trace N` therefore installs a prologue in
-front of the reset vector that puts S, P, A, X and Y into a known state first,
-which makes the two engines directly comparable; see `normalize_power_on_state`
-in `cbmbasic/cbmbasic.c`. `--benchmark` does not do this, so the numbers it
-reports are those of an ordinary boot.
+instruction stream is identical either way -- all 11123 (PC, IR) transitions of
+the boot agree -- but a naive per-half-cycle diff of the boot is meaningless.
+
+`cbmbasic --trace N` therefore installs a prologue in front of the reset vector
+that puts S, P, A, X and Y into a known state first; see
+`normalize_power_on_state` in `cbmbasic/cbmbasic.c`. With that, 33032 of the
+33074 traced half-cycles of the boot are byte-identical between the two
+engines, and the 42 that are not are the CPU's own reset sequence, which runs
+before the prologue does. `--benchmark` does not install the prologue, so the
+numbers it reports are those of an ordinary boot.
 
 
 ## Simultaneous transitions
@@ -233,7 +237,10 @@ truncate a settle and carry on, which is what the 50-iteration limiter in the
 original engine would do.
 
 For scale, the longest genuine settle of this netlist is between 300 and 500
-time units at the default delays.
+time units at the default delays, and between 40000 and 100000 at
+`t_pullup=1000`. Nothing in the test suite trips the detector. For the record,
+perfect6502's own 50-iteration limiter is never hit either, on cbmbasic's boot
+or on `measure`; the old engine is not silently truncating anything.
 
 
 ## Layout
