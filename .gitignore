@@ -1,12 +1,7 @@
-build
-*.xcodeproj
-# emacs-style backup files
-*~
-# patch detritus
-*.orig
-*.rej
-# object files
+*.o
 cbmbasic/cbmbasic
 measure
-*.o
-
+tests/illegal
+tests/functest
+tests/timetrace
+tests/6502_functional_test.bin
