@@ -4,13 +4,14 @@
  *
  * The chip is reset once and then runs this loop for ever:
  *
- *      0400  B8        CLV
- *      0401  18 / 38   CLC / SEC       (patched per test case)
- *      0402  A9 aa     LDA #a          (patched per test case)
- *      0404  oo ii     <opcode> #imm   (patched per test case)
- *      0406  4C 00 04  JMP $0400
+ *      0400  D8        CLD             (the 6502 does not clear D on reset)
+ *      0401  B8        CLV
+ *      0402  18 / 38   CLC / SEC       (patched per test case)
+ *      0403  A9 aa     LDA #a          (patched per test case)
+ *      0405  oo ii     <opcode> #imm   (patched per test case)
+ *      0407  4C 00 04  JMP $0400
  *
- * A test case is patched in right after the CPU fetches the CLV at $0400, and
+ * A test case is patched in right after the CPU fetches the CLD at $0400, and
  * its result is read when the CPU comes back round to $0400 again.
  */
 
@@ -38,15 +39,16 @@ install_loop(void)
 	memset(memory, 0, sizeof(memory));
 	memory[0xFFFC] = LOOP_TOP & 0xFF;
 	memory[0xFFFD] = LOOP_TOP >> 8;
-	memory[0x0400] = 0xB8;		/* CLV        */
-	memory[0x0401] = 0x18;		/* CLC        */
-	memory[0x0402] = 0xA9;		/* LDA #imm   */
-	memory[0x0403] = 0x00;
-	memory[0x0404] = 0xEA;		/* opcode     */
-	memory[0x0405] = 0x00;
-	memory[0x0406] = 0x4C;		/* JMP $0400  */
-	memory[0x0407] = LOOP_TOP & 0xFF;
-	memory[0x0408] = LOOP_TOP >> 8;
+	memory[0x0400] = 0xD8;		/* CLD        */
+	memory[0x0401] = 0xB8;		/* CLV        */
+	memory[0x0402] = 0x18;		/* CLC        */
+	memory[0x0403] = 0xA9;		/* LDA #imm   */
+	memory[0x0404] = 0x00;
+	memory[0x0405] = 0xEA;		/* opcode     */
+	memory[0x0406] = 0x00;
+	memory[0x0407] = 0x4C;		/* JMP $0400  */
+	memory[0x0408] = LOOP_TOP & 0xFF;
+	memory[0x0409] = LOOP_TOP >> 8;
 }
 
 /* run until the CPU fetches the byte at $0400 */
@@ -70,10 +72,10 @@ static void
 run_case(unsigned char carry_in, unsigned char a, unsigned char opcode,
          unsigned char imm, unsigned char *out_a, unsigned char *out_p)
 {
-	memory[0x0401] = carry_in ? 0x38 : 0x18;	/* SEC / CLC */
-	memory[0x0403] = a;
-	memory[0x0404] = opcode;
-	memory[0x0405] = imm;
+	memory[0x0402] = carry_in ? 0x38 : 0x18;	/* SEC / CLC */
+	memory[0x0404] = a;
+	memory[0x0405] = opcode;
+	memory[0x0406] = imm;
 	run_to_loop_top();
 	*out_a = readA(state);
 	*out_p = readP(state);
