@@ -1,11 +1,13 @@
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #include "../perfect6502.h"
 #include "runtime.h"
 #include "runtime_init.h"
 #include <time.h>
 
 int benchmark_mode = 0;
+long trace_halfcycles = 0;
 
 
 /*
@@ -27,6 +29,8 @@ main(int argc, char *argv[])
 
 	if (argc > 1 && strcmp(argv[1], "--benchmark") == 0)
 		benchmark_mode = 1;
+	if (argc > 2 && strcmp(argv[1], "--trace") == 0)
+		trace_halfcycles = atol(argv[2]);
  
 	void *state = initAndResetChip();
 
@@ -43,6 +47,11 @@ main(int argc, char *argv[])
 	/* emulate the 6502! */
 	for (;;) {
 		step(state);
+		if (trace_halfcycles) {
+			chipStatus(state);
+			if ((long)cycle >= trace_halfcycles)
+				return 0;
+		}
 		clk = !clk;
 		if (clk)
 			handle_monitor(state);
