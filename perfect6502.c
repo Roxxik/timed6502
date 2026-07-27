@@ -25,6 +25,18 @@
 #include "netlist_sim.h"
 /* nodes & transistors */
 #include "netlist_6502.h"
+/* per-node capacitances, from the visual6502 layout geometry */
+#include "netlist_6502_caps.h"
+/* visual6502 signal names, so that engine diagnostics are readable */
+#include "nodenames.h"
+
+static const char *
+node_name(nodenum_t n)
+{
+	if (n < NODENAMES_COUNT && nodenames[n])
+		return nodenames[n];
+	return "(unnamed)";
+}
 
 /************************************************************
  *
@@ -166,6 +178,8 @@ step(void *state)
 void *
 initAndResetChip(void)
 {
+	nl_node_name = node_name;
+
 	/* set up data structures for efficient emulation */
 	nodenum_t nodes = sizeof(netlist_6502_node_is_pullup)/sizeof(*netlist_6502_node_is_pullup);
 	nodenum_t transistors = sizeof(netlist_6502_transdefs)/sizeof(*netlist_6502_transdefs);
@@ -175,6 +189,10 @@ initAndResetChip(void)
 										   transistors,
 										   vss,
 										   vcc);
+
+	nl_set_capacitances(state, netlist_6502_node_capacitance,
+	                    sizeof(netlist_6502_node_capacitance) /
+	                    sizeof(*netlist_6502_node_capacitance));
 
 	setNode(state, res, 0);
 	setNode(state, clk0, 1);
