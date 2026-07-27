@@ -255,6 +255,25 @@ perfect6502's own 50-iteration limiter is never hit either, on cbmbasic's boot
 or on `measure`; the old engine is not silently truncating anything.
 
 
+## The Klaus Dormann functional test
+
+`tests/functest.c` runs Klaus Dormann's 6502 functional test suite, which
+exercises every documented opcode exhaustively, in binary and in decimal. The
+suite traps both failures and completion by jumping to the address of the jump
+itself, so the runner watches for the program counter to stop moving.
+
+The whole suite is about 200 million half-cycles. perfect6502 gets through it
+in a little under two hours on this machine and lands on the success trap at
+$3469. This engine is about three times slower, so the same run is a five to
+six hour proposition, and the test suite does not do it unless you pass
+`--functest`.
+
+What the suite does instead is check that the two engines stay in step over
+the part of that run it can afford: `--checkpoint N` prints the registers and
+a digest of all 64K of memory every N half-cycles, and those digests agree
+exactly. See the report for how far that was actually taken.
+
+
 ## Layout
 
     netlist_sim.c           the engine
