@@ -177,6 +177,24 @@ it fails because integer division collapses most small groups to the one time
 unit floor.
 
 
+## Power-on state
+
+A 6502 powers up with its flip-flops in whatever state they settle into, and
+this engine does not settle into the same one as perfect6502: it comes up with
+X=$00 S=$00 P=$46 where perfect6502 comes up with X=$C0 S=$C0 P=$02. Neither is
+more right than the other; real silicon is not repeatable here either.
+
+It matters for one thing only. cbmbasic issues its first `JSR` without ever
+setting the stack pointer, so its entire boot runs on the power-on S, and every
+stack access lands 192 bytes away from where it does under perfect6502. The
+instruction stream is identical either way, but a naive per-half-cycle diff of
+the boot is meaningless. `cbmbasic --trace N` therefore installs a prologue in
+front of the reset vector that puts S, P, A, X and Y into a known state first,
+which makes the two engines directly comparable; see `normalize_power_on_state`
+in `cbmbasic/cbmbasic.c`. `--benchmark` does not do this, so the numbers it
+reports are those of an ordinary boot.
+
+
 ## Simultaneous transitions
 
 Delays are integers, so transitions collide. When several events fall in the

@@ -34,6 +34,7 @@ HAVE_FUNCTEST_BIN=0
 [ -f tests/6502_functional_test.bin ] && HAVE_FUNCTEST_BIN=1
 
 GOLDEN_TRACE=$(cat tests/golden/functest-trace-200000.md5)
+GOLDEN_CBM_TRACE=$(cat tests/golden/cbmbasic-trace-33155.md5)
 GOLDEN_CBM='halfcyc:33155 phi0:0 AB:FFCF D:FF RnW:1 PC:FFCF A:00 X:00 Y:0A SP:F5 P:16 IR:20'
 
 # md5 of the architectural state of half-cycles 177..200000 of the functional
@@ -47,6 +48,15 @@ trace_md5() {
 
 cbm_final() {
 	./cbmbasic/cbmbasic --benchmark 2>&1 | grep '^halfcyc'
+}
+
+# md5 of the architectural state of cbmbasic's whole boot, from half-cycle 43,
+# which is where --trace's prologue has finished putting the CPU into a known
+# state.  Before that the CPU is still running its own reset sequence with
+# whatever the flip-flops powered up as.
+cbm_trace_md5() {
+	./cbmbasic/cbmbasic --trace 33155 </dev/null 2>/dev/null |
+		grep -a '^halfcyc' | tail -n +43 | md5sum | awk '{print $1}'
 }
 
 echo "=================================================================="
@@ -134,6 +144,14 @@ if grep -qF "$GOLDEN_CBM" "$TMP/cbm.txt"; then
 else
 	bad "cbmbasic final CPU state"
 	grep '^halfcyc' "$TMP/cbm.txt"
+fi
+M=$(cbm_trace_md5)
+if [ "$M" = "$GOLDEN_CBM_TRACE" ]; then
+	ok "33032 half-cycles of cbmbasic's boot identical to perfect6502"
+else
+	bad "cbmbasic per-half-cycle state diverges from perfect6502"
+	echo "  got      $M"
+	echo "  expected $GOLDEN_CBM_TRACE"
 fi
 
 echo

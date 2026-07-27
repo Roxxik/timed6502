@@ -21,3 +21,5 @@ column.
     measure-perfect6502.txt        `./measure`, all 256 opcodes
     functest-trace-200000.md5      md5 of `functest --trace 200000`, from
                                    half-cycle 177 on
+    cbmbasic-trace-33155.md5       md5 of `cbmbasic --trace 33155`, from
+                                   half-cycle 43 on
