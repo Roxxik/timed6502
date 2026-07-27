@@ -1,4 +1,9 @@
-/* Generated from visual6502 nodenames.js -- debugging aid only. */
+/*
+ Generated from visual6502's nodenames.js -- debugging aid only.
+
+ Original signal names: Copyright (c) 2010 Brian Silverman, Barry Silverman,
+ Ed Spittles, Segher Boessenkool -- www.visual6502.org, MIT licence.
+*/
 #ifndef NODENAMES_H
 #define NODENAMES_H
 
