@@ -3,7 +3,7 @@
 # The whole test suite.  Run from the repository root as `make check` or
 # `tests/run.sh`.  Prints a pass/fail line per check and a summary.
 #
-#   tests/run.sh              the standard run, a few minutes
+#   tests/run.sh              the standard run, about eight minutes
 #   tests/run.sh --full       adds the 256x256 operand sweep, about 20 minutes
 #   tests/run.sh --functest   adds the complete Klaus Dormann suite, hours
 #

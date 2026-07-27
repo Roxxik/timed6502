@@ -1,6 +1,6 @@
 # Tests
 
-    tests/run.sh              the standard run
+    tests/run.sh              the standard run, about eight minutes
     tests/run.sh --full       adds the 256x256 operand sweep
     tests/run.sh --functest   adds the complete Klaus Dormann suite
 

@@ -20,7 +20,7 @@ Correctness and clarity are the goals here. It is about three times slower than
 `perfect6502` and that is fine.
 
     make            build cbmbasic, measure and the tests
-    make check      run the test suite
+    make check      run the test suite, about eight minutes
     make check-full run it including the 256x256 operand sweep
 
 
