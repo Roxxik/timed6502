@@ -108,6 +108,8 @@ main(int argc, char **argv)
 	       opcode, a, imm, carry,
 	       nl_get_t_strong(), nl_get_t_pullup(), nl_get_t_charge());
 
+	const int clk0 = lookup("clk0");
+
 	/* find the fetch of the opcode under test and trace from there */
 	int seen = 0;
 	for (int i = 0; i < 4000 && seen < 40; i++) {
@@ -117,7 +119,7 @@ main(int argc, char **argv)
 		}
 		if (armed) {
 			printf("   half-cycle %lu  phi0=%d AB=%04X D=%02X A=%02X P=%02X\n",
-			       cycle, isNodeHigh(state, 1171), readAddressBus(state),
+			       cycle, isNodeHigh(state, (nodenum_t)clk0), readAddressBus(state),
 			       readDataBus(state), readA(state), readP(state));
 			seen++;
 		}
