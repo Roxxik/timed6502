@@ -23,6 +23,14 @@ Correctness and clarity are the goals here. It is about three times slower than
     make check      run the test suite, about eight minutes
     make check-full run it including the 256x256 operand sweep
 
+Where it stands: ANC $0B, ANC $2B, ALR $4B and ARR $6B agree with documented
+NMOS behaviour, A and N/Z/C and ARR's V, on all 256x256 operand pairs with the
+entry carry both clear and set -- 1048576 of 1048576 cases. perfect6502 gets
+1100 of 1600 on the same test at the coarser 10x10 grid. Of all 256 opcodes,
+only $0B, $2B, $4B, $6B and $BB behave differently from perfect6502; all five
+are undocumented and all five now match published illegal-opcode
+documentation.
+
 
 ## The bug
 

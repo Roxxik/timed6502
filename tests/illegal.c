@@ -194,7 +194,8 @@ main(int argc, char **argv)
 	state = initAndResetChip();
 	run_to_loop_top();
 
-	printf("operand sweep, t_strong=%u t_pullup=%u t_charge=%u, %s\n",
+	printf("operand sweep, t_strong=%u t_pullup=%u t_charge=%u, %s,"
+	       " entry carry both clear and set\n",
 	       nl_get_t_strong(), nl_get_t_pullup(), nl_get_t_charge(),
 	       full ? "all 256x256 operand pairs" : "10x10 operand grid");
 
