@@ -268,10 +268,16 @@ $3469. This engine is about three times slower, so the same run is a five to
 six hour proposition, and the test suite does not do it unless you pass
 `--functest`.
 
-What the suite does instead is check that the two engines stay in step over
-the part of that run it can afford: `--checkpoint N` prints the registers and
-a digest of all 64K of memory every N half-cycles, and those digests agree
-exactly. See the report for how far that was actually taken.
+What the suite does instead is check that the two engines stay in step over the
+part of that run it can afford: `--checkpoint N` prints the registers and a
+digest of all 64K of memory every N half-cycles. Taken out to 60 million
+half-cycles, about 30% of the suite, all 29 checkpoints agree exactly, and both
+engines end that budget on the same instruction with the same memory:
+
+    ./tests/functest tests/6502_functional_test.bin --max 60000000 --checkpoint 2000000
+
+This engine has not been run through the suite to completion. perfect6502 has,
+and passes.
 
 
 ## Layout
