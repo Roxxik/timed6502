@@ -99,13 +99,17 @@ done
 [ "$PLATEAU_OK" = 1 ] && ok "plateau, t_pullup 2..10000" || bad "plateau, t_pullup 2..10000"
 
 echo "    the two ends of the plateau, which fail loudly rather than quietly:"
-if TIMED6502_T_PULLUP=1 ./tests/functest tests/6502_functional_test.bin --max 200000 \
-       >/dev/null 2>"$TMP/osc.txt"; then :; fi
-if grep -q "did not settle" "$TMP/osc.txt"; then
-	echo "      t_pullup=1      the network rings, and the detector says so"
-	ok "t_pullup=1 is reported as an oscillation, not silently truncated"
+if [ "$HAVE_FUNCTEST_BIN" = 1 ]; then
+	if TIMED6502_T_PULLUP=1 ./tests/functest tests/6502_functional_test.bin --max 200000 \
+	       >/dev/null 2>"$TMP/osc.txt"; then :; fi
+	if grep -q "did not settle" "$TMP/osc.txt"; then
+		echo "      t_pullup=1      the network rings, and the detector says so"
+		ok "t_pullup=1 is reported as an oscillation, not silently truncated"
+	else
+		bad "t_pullup=1 should trip the oscillation detector"
+	fi
 else
-	bad "t_pullup=1 should trip the oscillation detector"
+	skip "t_pullup=1 oscillation check, tests/6502_functional_test.bin is missing"
 fi
 TIMED6502_T_PULLUP=50000 ./cbmbasic/cbmbasic --benchmark >/dev/null 2>"$TMP/osc2.txt"
 if grep -q "did not settle" "$TMP/osc2.txt"; then
