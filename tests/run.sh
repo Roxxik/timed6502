@@ -78,7 +78,7 @@ echo "=================================================================="
 echo "    for each t_pullup: the operand sweep, cbmbasic's final state, and"
 echo "    199824 half-cycles of architectural state against perfect6502"
 PLATEAU_OK=1
-for P in 2 3 5 10 20 50 100 200 500 1000; do
+for P in 2 3 5 10 20 50 100 200 500 1000 5000 10000; do
 	R=$(TIMED6502_T_PULLUP=$P ./tests/illegal --quiet 2>&1 | tail -1 | sed 's/.*sweep: //')
 	C=$(TIMED6502_T_PULLUP=$P cbm_final)
 	if [ "$HAVE_FUNCTEST_BIN" = 1 ]; then
@@ -96,7 +96,32 @@ for P in 2 3 5 10 20 50 100 200 500 1000; do
 	esac
 	[ "$T" = "DIFFERS" ] && PLATEAU_OK=0
 done
-[ "$PLATEAU_OK" = 1 ] && ok "plateau, t_pullup 2..1000" || bad "plateau, t_pullup 2..1000"
+[ "$PLATEAU_OK" = 1 ] && ok "plateau, t_pullup 2..10000" || bad "plateau, t_pullup 2..10000"
+
+echo "    the two ends of the plateau, which fail loudly rather than quietly:"
+if TIMED6502_T_PULLUP=1 ./tests/functest tests/6502_functional_test.bin --max 200000 \
+       >/dev/null 2>"$TMP/osc.txt"; then :; fi
+if grep -q "did not settle" "$TMP/osc.txt"; then
+	echo "      t_pullup=1      the network rings, and the detector says so"
+	ok "t_pullup=1 is reported as an oscillation, not silently truncated"
+else
+	bad "t_pullup=1 should trip the oscillation detector"
+fi
+TIMED6502_T_PULLUP=50000 ./cbmbasic/cbmbasic --benchmark >/dev/null 2>"$TMP/osc2.txt"
+if grep -q "did not settle" "$TMP/osc2.txt"; then
+	echo "      t_pullup=50000  exceeds the default settle budget, and says so"
+	R=$(TIMED6502_T_PULLUP=50000 TIMED6502_MAX_SETTLE=10000000 ./tests/illegal --quiet 2>&1 |
+		tail -1 | sed 's/.*sweep: //')
+	C=$(TIMED6502_T_PULLUP=50000 TIMED6502_MAX_SETTLE=10000000 cbm_final)
+	echo "      t_pullup=50000  with TIMED6502_MAX_SETTLE=10000000: $R"
+	if [ "${R%% *}" = "1600/1600" ] && [ "$C" = "$GOLDEN_CBM" ]; then
+		ok "t_pullup=50000 works once the settle budget allows it"
+	else
+		bad "t_pullup=50000 with a raised settle budget"
+	fi
+else
+	bad "t_pullup=50000 should exceed the default settle budget"
+fi
 
 echo
 echo "=================================================================="
@@ -114,7 +139,6 @@ for M in flat count layout; do
 		flat:1100/1600*) ;;
 		count:1600/1600*) ;;
 		layout:1600/1600*) ;;
-		layout:1320/1600*) [ "$P" = 1 ] || MODEL_OK=0 ;;	# known: t_pullup=1 is too coarse
 		*) MODEL_OK=0 ;;
 		esac
 	done

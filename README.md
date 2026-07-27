@@ -177,12 +177,24 @@ The three parameters can be set with `nl_set_delays()` or from the environment:
     TIMED6502_T_STRONG=1 TIMED6502_T_PULLUP=10 TIMED6502_T_CHARGE=1
 
 `t_pullup` is the only interesting one, and the correct answer for all four
-opcodes is stable over `t_pullup` from 2 to at least 1000, a factor of 500. Over
-that whole range cbmbasic boots to the same final state in the same 33155
-half-cycles, and 199824 half-cycles of the Klaus Dormann functional test produce
-byte-identical architectural state. `t_pullup = 1` is the only failing value, and
-it fails because integer division collapses most small groups to the one time
-unit floor.
+opcodes is stable over `t_pullup` from 2 to at least 50000, a factor of 25000.
+Over that whole range cbmbasic's boot is byte-identical half-cycle by
+half-cycle, and so are 199824 half-cycles of the Klaus Dormann functional test.
+
+There is one failing value at each end, and both fail loudly rather than
+quietly:
+
+`t_pullup = 1` rings. The delay is `t_pullup * C / 1000` in integer arithmetic,
+so at 1 every group with less than a typical node's worth of capacitance
+collapses onto the one time unit floor, the model stops being able to order
+anything, and the ALU carry chain ends up in a limit cycle. The operand sweep
+happens to pass anyway; the functional test does not get far before the
+oscillation detector fires.
+
+Above about 10000, a settle takes longer than the default `max_settle_time` of
+1000000 time units and the oscillation detector fires on a settle that would
+have finished. Raising `TIMED6502_MAX_SETTLE` to 10000000 makes `t_pullup =
+50000` behave exactly like `t_pullup = 10`. This is a budget, not a cliff.
 
 
 ## Power-on state
