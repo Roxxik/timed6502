@@ -1,5 +1,7 @@
 # timed6502
 
+**Warning all the commits in here from 423f4f9 onward are fully LLM generated. I have not checked them**
+
 A switch-level simulator for the visual6502 6502 netlist that gets the
 undocumented ALU opcodes right.
 
